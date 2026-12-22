@@ -1,0 +1,76 @@
+{
+  "project": "tally",
+  "language": "English",
+  "weight": "full",
+  "teach_back": "every_job",
+  "python_cmd": "python",
+  "test_command": "python -m unittest",
+  "main_ref": "main",
+  "item_pattern": "[FD]\\d{1,4}",
+  "models": {
+    "cheap": "",
+    "mid": "",
+    "strong": "Claude Opus 5.6"
+  },
+  "model_ids": {
+    "cheap": "",
+    "mid": "",
+    "strong": ""
+  },
+  "order": {
+    "dir": "noslip/orders",
+    "header": "^Work order ({item}(?:-R\\d+)?) [—-] \\S",
+    "sections": [
+      "[CONTEXT]",
+      "[ROOT CAUSE]",
+      "[DO]",
+      "[DO NOT]",
+      "[TEST]",
+      "[DONE WHEN]",
+      "[REPORT]"
+    ],
+    "fixed_lines": [
+      [
+        [
+          "Do not weaken, skip or xfail"
+        ],
+        "the no-weakening line in [DO NOT]"
+      ],
+      [
+        [
+          "Could not verify"
+        ],
+        "a 'Could not verify' part asked for in [REPORT]"
+      ]
+    ],
+    "forbidden_labels": [],
+    "max_title_words": 8,
+    "known_models": [
+      "Claude Opus 5.6"
+    ]
+  },
+  "records": {
+    "roadmap": "noslip/ROADMAP.md",
+    "decisions": "noslip/DECISIONS.md",
+    "trials": "noslip/TRIAL_DEBT.md",
+    "handoff": "noslip/HANDOFF.md",
+    "handbook": "noslip/HANDBOOK.md",
+    "ledger": "noslip/ledger.jsonl"
+  },
+  "limits_bytes": {
+    "AGENTS.md": 24000,
+    "noslip/HANDOFF.md": 4096,
+    "noslip/ROADMAP.md": 40000,
+    "noslip/DECISIONS.md": 30000,
+    "noslip/TRIAL_DEBT.md": 8000,
+    "noslip/HANDBOOK.md": 80000
+  },
+  "limits_lines": {
+    "AGENTS.md": 150
+  },
+  "max_order_rows": 10,
+  "max_open_trials": 3,
+  "max_lesson_chars": 2500,
+  "ledger_min_rows": 5,
+  "guards": {}
+}

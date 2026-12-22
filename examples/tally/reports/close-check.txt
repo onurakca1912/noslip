@@ -1,0 +1,14 @@
+== before the records
+close_check (close, since 2026-12-21)
+  RED: F1 merged since 2026-12-21 but has no ledger row (ledger.py add)
+  RED: noslip/HANDOFF.md is older than the last work commit: rewrite the handoff
+  LOOK: F1: box still open but a (F1) commit exists: closed? tick it
+RESULT: RED
+== after the records
+close_check (close, since 2026-12-21)
+RESULT: CLEAN
+== later, the same mistake a second time (tried in a copy)
+close_check (close, since 2026-12-21)
+  RED: mistake 'float-truncation' seen 2 times without a guard: write a guard script, list it in profile 'guards'
+  LOOK: uncommitted changes: 1 path(s) (records not committed yet?)
+RESULT: RED

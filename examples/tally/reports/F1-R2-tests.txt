@@ -1,0 +1,15 @@
+--- candidate HEAD: exit 0, 0 s
+    .....
+    ----------------------------------------------------------------------
+    Ran 5 tests in 0.000s
+    
+    OK
+    ran: Ran 5 tests in 0.000s | OK
+--- base main: exit 0, 0 s
+    ...
+    ----------------------------------------------------------------------
+    Ran 3 tests in 0.000s
+    
+    OK
+    ran: Ran 3 tests in 0.000s | OK
+VERDICT: GREEN

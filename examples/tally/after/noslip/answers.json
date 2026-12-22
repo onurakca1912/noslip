@@ -1,0 +1,22 @@
+{
+  "project": "tally",
+  "purpose": "A small command-line tool that adds up a time sheet",
+  "language": "English",
+  "run": "python tally.py sheet.txt",
+  "test": "python -m unittest",
+  "weight": "full",
+  "never": [
+    "a wrong total without an error"
+  ],
+  "done_definition": [
+    "Every duration the owner really writes is added up to the exact minute or refused with an error: 0 wrong totals over the test list."
+  ],
+  "models": {
+    "strong": "Claude Opus 5.6"
+  },
+  "python_cmd": "python",
+  "mode": "existing",
+  "owner_words": [
+    "I wrote 1.5h and it just crashed."
+  ]
+}
