@@ -3,6 +3,10 @@
 NoSlip is a small way of working for AI coding chats: one chat plans, another writes the code, others try to prove them
 wrong, and a mistake recorded twice keeps the closing check red until a script looks for it.
 
+**AI chats say "done" too early.** In the project this grew in, one of the chats had the single task of breaking the
+finished work before it was merged. In 100 of its reports read at random, 55 held a real defect that was then repaired
+or filed. All the numbers, including the ones that speak against the method, are [below](#what-it-caught-and-what-that-does-not-prove).
+
 It is a folder of procedures, record templates and six Python scripts that you install into your own project. It is
 not an app, a service or a model. The scripts need Python 3.11.4 or newer and git, nothing else.
 
