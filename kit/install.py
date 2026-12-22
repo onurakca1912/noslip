@@ -95,10 +95,22 @@ def build_profile(ans: dict, agents_name: str, ref: str = DEFAULTS["main_ref"]) 
     return prof
 
 
+def rules_file(target: Path) -> str:
+    """AGENTS.md, or AGENTS.noslip.md beside the owner's own. An AGENTS.md this kit wrote earlier is not the owner's:
+    the installed profile limits the file the kit owns, so it knows."""
+    if not (target / "AGENTS.md").exists():
+        return "AGENTS.md"
+    try:
+        earlier = json.loads((target / "noslip" / "profile.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "AGENTS.noslip.md"
+    return "AGENTS.md" if "AGENTS.md" in earlier.get("limits_bytes", {}) else "AGENTS.noslip.md"
+
+
 def plan(target: Path, ans: dict, tool: str) -> tuple[list[tuple[Path, str]], list[str]]:
     """(files to write, suggestions). Files that already exist are left out and reported by apply()."""
     v = values_from(ans)
-    agents_name = "AGENTS.md" if not (target / "AGENTS.md").exists() else "AGENTS.noslip.md"
+    agents_name = rules_file(target)
     files: list[tuple[Path, str]] = []
     tips: list[str] = []
     if agents_name != "AGENTS.md":
@@ -128,21 +140,24 @@ def plan(target: Path, ans: dict, tool: str) -> tuple[list[tuple[Path, str]], li
               (target / "noslip" / ".gitignore", "__pycache__/\n*.pyc\n")]
     pointer = "@AGENTS.md\n" + ("@AGENTS.noslip.md\n" if agents_name != "AGENTS.md" else "")
     if tool == "claude-code":
-        if (target / "CLAUDE.md").exists():
-            lines = " and ".join(f"'{ln}'" for ln in pointer.split())
+        own = target / "CLAUDE.md"
+        missing = [ln for ln in pointer.split() if own.exists() and ln not in own.read_text(encoding="utf-8").split()]
+        if missing:
+            lines = " and ".join(f"'{ln}'" for ln in missing)
             tips.append(f"CLAUDE.md is yours and stays untouched; until it imports the kit, Claude Code does not read "
                         f"the kit's rules. Suggested lines for it, each on its own line: {lines}")
-        else:
+        else:  # missing, or it already imports the kit: apply() skips a file that exists
             files.append((target / "CLAUDE.md", pointer))
         for src in sorted((CLAUDE / "agents").glob("noslip-*.md")):
             files.append((target / ".claude" / "agents" / src.name, probed(src)))
         hooks = json.loads((CLAUDE / "settings.hooks.json").read_text(encoding="utf-8"))
         text = json.dumps(hooks, indent=2).replace("{{PYTHON}}", json.dumps(v["PYTHON"])[1:-1])
-        if (target / ".claude" / "settings.json").exists():
+        settings = target / ".claude" / "settings.json"
+        if settings.exists() and "noslip/guards/" not in settings.read_text(encoding="utf-8"):
             tips.append("`.claude/settings.json` exists and stays untouched. To turn the guards into hooks, merge "
                         "this by hand (show it to the owner first):\n" + text)
         else:
-            files.append((target / ".claude" / "settings.json", text + "\n"))
+            files.append((settings, text + "\n"))
     elif tool == "gemini":  # untested: see adapters/other-tools.md
         if (target / "GEMINI.md").exists():
             tips.append("GEMINI.md exists; suggested first line: 'Read AGENTS.md first; it holds every rule.'")
@@ -248,6 +263,14 @@ def _self_test() -> int:
         apply(files, do_write=True)
         checks.append(("empty folder gets AGENTS.md and no tool files",
                        (t / "AGENTS.md").is_file() and not (t / "CLAUDE.md").exists() and not tips))
+    with tempfile.TemporaryDirectory() as d:
+        t = Path(d)
+        apply(plan(t, ans, "claude-code")[0], do_write=True)
+        before = {p: p.read_bytes() for p in t.rglob("*") if p.is_file()}
+        files, tips = plan(t, ans, "claude-code")
+        checks.append(("second run over the kit's own files creates nothing and suggests nothing",
+                       apply(files, do_write=True)[0] == [] and tips == []
+                       and before == {p: p.read_bytes() for p in t.rglob("*") if p.is_file()}))
     checks.append(("a python command is found when none is given", probe_python() in ("python", "python3", "py -3")))
     checks.append(("the kit does not install into its own clone", main([str(REPO), "--answers", "-"]) == 2
                    and main([str(REPO / "examples"), "--answers", "-"]) == 2))
