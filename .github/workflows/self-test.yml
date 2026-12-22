@@ -1,0 +1,56 @@
+name: self-test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Every script proves itself
+        run: |
+          for script in kit/guards/*.py kit/install.py adapters/claude-code/start_chat.py tools/check_private.py; do
+            echo "== $script"
+            python "$script" --self-test
+          done
+
+      - name: Nothing private in files or history
+        run: python tools/check_private.py --history
+
+      - name: Install into an empty folder, twice
+        run: |
+          project="$RUNNER_TEMP/empty project"
+          mkdir "$project"
+          git -C "$project" init -q -b main
+          python kit/install.py "$project" --answers kit/answers.example.json --tool claude-code --apply
+          python kit/install.py "$project" --answers kit/answers.example.json --tool claude-code --apply | tee second.txt
+          grep -q "install: 0 created" second.txt
+
+      - name: The installed guards run
+        run: |
+          cd "$RUNNER_TEMP/empty project"
+          for script in noslip/guards/*.py; do python "$script" --self-test; done
+          python noslip/guards/size_guard.py
+          git add .
+          git -c user.name=ci -c user.email=ci@example.invalid commit -qm "chore: install noslip"
+          python noslip/guards/close_check.py

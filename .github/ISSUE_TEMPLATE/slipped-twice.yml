@@ -1,0 +1,41 @@
+name: It slipped twice
+description: The same kind of mistake got through a second time although the kit was installed
+labels: [slipped-twice]
+body:
+  - type: markdown
+    attributes:
+      value: This is the report the kit lives from. Please describe both events separately.
+  - type: textarea
+    id: first
+    attributes:
+      label: First time
+      description: What went wrong, and how it was noticed
+    validations:
+      required: true
+  - type: textarea
+    id: second
+    attributes:
+      label: Second time
+      description: What went wrong, and which step or guard should have stopped it
+    validations:
+      required: true
+  - type: dropdown
+    id: ledger
+    attributes:
+      label: Was the first one in the ledger with an error class?
+      options:
+        - "Yes, and close_check was red"
+        - "Yes, but close_check was not red"
+        - "No"
+        - "I do not know"
+    validations:
+      required: true
+  - type: textarea
+    id: guard
+    attributes:
+      label: What a script could look at to catch it
+      description: A file, a commit, an output. "Nothing" is a useful answer too.
+  - type: input
+    id: system
+    attributes:
+      label: System and AI tool
