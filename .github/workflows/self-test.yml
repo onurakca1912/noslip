@@ -1,8 +1,7 @@
 name: self-test
 
+# Started by hand for now; push and pull_request come back once its first run has been looked at.
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:

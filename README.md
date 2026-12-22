@@ -141,7 +141,8 @@ To remove it, delete these files and the lines you added yourself.
 
 ## Limits, and what was never tried
 
-- **Linux and macOS:** never tried by hand. A GitHub workflow for both is included; look at its result, not at this line.
+- **Linux and macOS:** never tried. A GitHub workflow for both is included but has not completed a run yet. If you try it
+  there, an issue that says it worked is as welcome as one that says it did not.
 - **Other AI tools:** Codex, Gemini, Cursor and others were never tried with it ([notes](adapters/other-tools.md)). Hooks
   are set up only for Claude Code.
 - **Real users:** none so far. The kit itself has run only in small sample projects on Windows, with made-up answers.
