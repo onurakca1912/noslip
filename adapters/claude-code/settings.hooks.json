@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON}} \"$CLAUDE_PROJECT_DIR/noslip/guards/close_check.py\" --session-start --root \"$CLAUDE_PROJECT_DIR\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PYTHON}} \"$CLAUDE_PROJECT_DIR/noslip/guards/order_check.py\" --write-guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
