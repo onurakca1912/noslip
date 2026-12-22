@@ -32,7 +32,7 @@ The numbers come from the project this way of working grew in: **989 orders over
 | Breaker | 422 orders mention it. Of 100 read at random, 55 had a real defect that was repaired or became an item of its own, 17 only leftovers that were accepted, 27 nothing, 1 was unclear | It misses things: 31 orders it had passed still needed another round, and 13 of 80 changes the owner tried and recorded failed at least once |
 | Rounds | Of 332 code orders that needed another round, 172 (52 %) name a breaker finding | Work did not get done in fewer rounds. Finished in one round: 71 % in September, 51 %, 59 %, 62 % in December. Orders per job rose from 1.13 to 1.61 |
 | Auditor | 539 corrections in the 112 orders where the count was written down, median 4 per order | When it became the rule for every code order, extra rounds with the order writer's share went from 16.2 % to 13.7 %, which chance can explain. The next 133 first-round orders mention it only 49 times |
-| Rules as scripts | "No direct push to main": 1,441 direct commits before the rule was enforced, 0 after it, over 1,078 merges | 8 of 35 project rules had a guard. No class of mistake could be shown to be rarer because of its guard, and one came back after a partial guard |
+| Rules as scripts | "No direct push to main": 1,441 direct commits before the rule was enforced, 0 after it, over 1,078 merges | 8 of 35 project rules named a guard, some of them partial. No class of mistake could be shown to be rarer because of its guard, and one came back after a partial guard |
 | Cost | - | 474 merges of records beside 579 merges of code, and 337 KB of rules and procedures. This kit is much smaller, but the checks still cost time and tokens |
 
 Read this with three more things in mind. There was no control group: the same work was never done without the method.
@@ -63,7 +63,8 @@ found, write `python3` (Linux, macOS) or `py -3` (Windows).
        python noslip/kit/install.py my-project --answers answers.json --tool claude-code --apply
 
 4. See that it runs, and commit. The first command ends with `self-test: 16/16 passed`, the second with
-   `RESULT: CLEAN`.
+   `RESULT: CLEAN`. If git answers "Please tell me who you are", run the two `git config` lines it prints and commit
+   again. Its warnings about LF and CRLF on Windows are harmless.
 
        cd my-project
        python noslip/guards/order_check.py --self-test
@@ -130,9 +131,9 @@ To remove it, delete these files and the lines you added yourself.
 
 - It never overwrites or edits a file that exists. A second installation changes nothing.
 - Its scripts never use the network, install packages, push, merge or change your code. `isolated_run.py` runs your
-  own test command on a copy, and that command does whatever it does.
+  own test command on a copy, and that command does whatever it does. `start_chat.py` in the Claude Code adapter
+  starts Claude Code, when you call it.
 - It never asks you which model to use. The assistant chooses and writes it down.
-- It does not hide a failure: a script that cannot check something says so.
 
 ## Limits, and what was never tried
 

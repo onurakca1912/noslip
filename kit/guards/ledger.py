@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
             print("REFUSED: " + "; ".join(errs))
             return 1
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as fh:
+        with path.open("a", encoding="utf-8", newline="\n") as fh:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
         print(f"added: {row['item']} {row['model']} {row['result']}")
         return 0

@@ -12,6 +12,8 @@ and a drifted section label 40 times; the checker stops both before an order lea
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import re
 import subprocess
@@ -171,7 +173,10 @@ def _self_test() -> int:
         (root / "noslip" / "profile.json").write_text("{}", encoding="utf-8")
         (root / "noslip" / "orders" / "F7.md").write_text(GOOD, encoding="utf-8")
         hook = {"tool_name": "Write", "tool_input": {"file_path": str(root / "noslip" / "orders" / "F7.md")}}
-        checks.append(("write guard blocks an overwrite", write_guard(json.dumps(hook)) == 2))
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            code = write_guard(json.dumps(hook))
+        checks.append(("write guard blocks an overwrite and says why", code == 2 and "F7.md already exists" in said.getvalue()))
         run = subprocess.run([sys.executable, __file__, "--write-guard"], capture_output=True,
                              input=json.dumps(hook, ensure_ascii=False).encode("utf-8"))
         checks.append(("the same through stdin, as a tool hook sends it", run.returncode == 2))
