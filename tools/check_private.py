@@ -67,6 +67,7 @@ def scan(root: Path, words: re.Pattern | None, history: bool) -> tuple[int, list
         for line in git(root, "log", "--all", "-p", "--format=commit %h%nauthor %an <%ae>%ncommitter %cn <%ce>%n%B").splitlines():
             if re.fullmatch(r"commit [0-9a-f]{7,}", line):
                 commit = line.split()[1]
+            line = re.sub(r"^[+-]", "", line)  # the diff's own mark is not part of the text
             found += [f"history {commit}: {f}" for f in findings(line, words)]
     return len(names), found
 
@@ -130,7 +131,7 @@ def _self_test() -> int:
         git(root, "add", ".")
         git(root, "commit", "-qm", "one")
         checks.append(("a tracked file is read", len(scan(root, None, False)[1]) == 1))
-        (root / "a.txt").write_text("clean", encoding="utf-8")
+        (root / "a.txt").write_text(at + "AGENTS.md\n", encoding="utf-8")
         git(root, "commit", "-qam", "two")
         checks.append(("a cleaned file is clean", scan(root, None, False)[1] == []))
         checks.append(("but its history is not", len(scan(root, None, True)[1]) == 2))
